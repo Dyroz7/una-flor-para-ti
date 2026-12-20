@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>Una flor para ti</title>
+<meta name="description" content="Una orquídea hecha de «te amo» en más de 200 idiomas.">
+<meta property="og:title" content="Una flor para ti">
+<meta property="og:description" content="Una orquídea hecha de «te amo» en más de 200 idiomas.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%8C%B8%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{
+  --bg:#07040a;
+  --ink:#f7edf1;
+  --mute:#a8949f;
+  --line:rgba(255,205,224,.16);
+  --panel:rgba(16,9,21,.72);
+  --petal:#ff709f;
+  --petal-soft:#ffb7cf;
+  --gold:#ffc784;
+  --lilac:#bf9fff;
+  --sky:#80e7ff;
+  --stem:#6cf2b5;
+  --font-display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --font-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --gutter-l:max(16px,env(safe-area-inset-left,0px));
+  --gutter-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#1a0d1c 0%,#0b0610 48%,var(--bg) 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(4,2,7,.7) 100%)}
+
+.hud{position:absolute;inset:0;display:grid;pointer-events:none;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"counters controls" "left legend" "rail rail";
+  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:14px 12px;gap:12px 16px}
+.hud button,.hud .panel,.hud .legend{pointer-events:auto}
+
+.counters{grid-area:counters;display:flex;gap:28px;align-items:flex-end;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+.counter{display:flex;flex-direction:column;gap:2px}
+.counter .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.counter .num{font-weight:600;font-size:clamp(28px,4.2vw,40px);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.counter .tot{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+.controls{grid-area:controls;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font-size:13px;color:var(--ink)}
+.btn:hover{border-color:rgba(255,205,224,.4)}
+.btn:focus-visible,.chip:focus-visible,.ph:focus-visible,.spot-nav button:focus-visible{outline:2px solid var(--petal-soft);outline-offset:2px}
+.btn svg{width:15px;height:15px;flex:none}
+.btn[aria-pressed="true"]{border-color:var(--petal);color:var(--petal-soft)}
+
+.left{grid-area:left;align-self:end;display:flex;flex-direction:column;gap:12px;min-width:0;width:min(460px,100%)}
+.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px}
+
+.code{overflow:hidden;font-family:var(--font-mono);font-size:12px;line-height:1.65;transition:opacity .6s}
+.code-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--mute);font-size:11px}
+.code-bar .tl{display:flex;gap:5px}
+.code-bar .tl i{width:8px;height:8px;border-radius:50%;background:rgba(255,205,224,.22)}
+.code-body{padding:8px 0;height:calc(1.65em * 9 + 16px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+.line .ln{display:inline-block;width:3ch;margin-right:12px;text-align:right;color:rgba(168,148,159,.55)}
+.line .k{color:var(--sky)}
+.line .s{color:var(--petal-soft)}
+.line .p{color:var(--mute)}
+.line .kd0{color:var(--petal)}.line .kd1{color:var(--gold)}.line .kd2{color:var(--lilac)}.line .kd3{color:var(--sky)}.line .kd4{color:var(--stem)}
+.line.cm{color:var(--mute);font-style:italic}
+.caret{display:inline-block;width:7px;height:1.1em;background:var(--petal-soft);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.code-foot{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-top:1px solid var(--line);color:var(--mute);font-size:10.5px}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--stem);margin-right:6px;vertical-align:1px}
+
+.spot{padding:14px 16px 12px;display:grid;gap:4px;min-height:132px}
+.spot-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spot-kind{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.spot-kind i{width:8px;height:8px;border-radius:50%;background:var(--petal)}
+.spot-nav{display:flex;gap:6px}
+.spot-nav button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
+.spot-nav button:hover{border-color:rgba(255,205,224,.4)}
+.spot-nav svg{width:13px;height:13px}
+.spot-text{font-family:var(--font-display);font-weight:600;font-size:clamp(26px,3.6vw,38px);line-height:1.12;overflow-wrap:anywhere;margin-top:2px}
+.spot-text.mono{font-family:var(--font-mono);font-weight:500;font-size:clamp(15px,2vw,20px);line-height:1.4}
+.spot-meta{font-size:13px;color:var(--mute)}
+.spot-meta b{color:var(--ink);font-weight:500}
+.spot-note{font-size:12.5px;color:var(--mute);line-height:1.45}
+.badge{display:inline-block;margin-top:2px;font-size:11px;color:var(--gold);border:1px solid rgba(255,199,132,.4);border-radius:12px;padding:2px 9px;justify-self:start}
+
+.legend{grid-area:legend;align-self:center;display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0}
+.chip{display:flex;align-items:center;gap:9px;height:36px;padding:0 13px 0 12px;border-radius:18px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font-size:13px;white-space:nowrap;text-align:left}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.chip em{font-style:normal;margin-left:auto;padding-left:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.legend-note{font-size:11px;color:var(--mute);line-height:1.4;max-width:170px;margin-top:4px}
+
+.rail{grid-area:rail;display:grid;gap:10px;justify-items:center;text-align:center}
+.caption{font-size:13px;color:var(--mute);min-height:1.4em;transition:opacity .6s;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.caption b{color:var(--ink);font-weight:500}
+.quote{position:absolute;left:var(--gutter-l);right:var(--gutter-r);bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 96px);margin:0;text-align:center;font-family:var(--font-display);font-style:italic;font-weight:500;font-size:clamp(22px,3.6vw,40px);line-height:1.25;text-wrap:balance;opacity:0;pointer-events:none;text-shadow:0 2px 24px rgba(0,0,0,.9)}
+.phases{display:flex;align-items:center;gap:6px;width:min(560px,100%)}
+.ph{flex:1;display:grid;gap:7px;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left;color:var(--mute);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.ph .bar{height:2px;border-radius:1px;background:rgba(255,205,224,.16);overflow:hidden}
+.ph .bar b{display:block;height:100%;width:0;background:var(--petal)}
+.ph[aria-current="step"]{color:var(--ink)}
+.clock{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+
+#fallback{position:absolute;inset:0;overflow:auto;padding:24px var(--gutter-r) 24px var(--gutter-l);background:var(--bg)}
+#fallback h1{font-family:var(--font-display);font-style:italic;font-weight:500;font-size:28px;margin:0 0 6px}
+#fallback p{color:var(--mute);margin:0 0 18px;font-size:14px}
+#fallback ul{columns:240px;column-gap:24px;list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7}
+
+@media (max-width:719px){
+  .hud{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"counters" "." "left" "legend" "rail";gap:10px;padding-block:10px 8px}
+  .counters{gap:16px}
+  .counter .num{font-size:26px}
+  .controls{position:absolute;top:10px;right:var(--gutter-r)}
+  .btn{height:34px;padding:0 11px}
+  .btn span{display:none}
+  .left{width:100%}
+  .code-body{height:calc(1.65em * 4 + 16px)}
+  .hud:not(.streaming) .code{display:none}
+  .hud.streaming .spot{display:none}
+  .spot{min-height:0;padding:12px 14px 10px}
+  .legend{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:2px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .legend::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;scroll-snap-align:start}
+  .legend-note{display:none}
+  .quote{bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 148px)}
+}
+.hud .left,.hud .legend{transition:opacity .7s}
+.hud.finale:not(.explore) .left,.hud.finale:not(.explore) .legend{opacity:0;pointer-events:none}
+.hud.finale:not(.explore) .left *,.hud.finale:not(.explore) .legend *{pointer-events:none}
+#bExplore{display:none}
+.hud.finale #bExplore{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+
+/* ───────── orquídea: añadidos ───────── */
+:root{--orchid:#e0509a;--orchid-soft:#ffb3d9}
+.hud{opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s 1.6s}
+#stage.started .hud{opacity:1;visibility:visible;transition:opacity 1.6s ease}
+.quote small{display:block;margin-top:.55em;font-family:var(--font-ui);font-style:normal;font-weight:500;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--orchid-soft);opacity:.85}
+
+/* intro: botón Iniciar y mensaje escrito letra por letra */
+.intro{position:absolute;inset:0;z-index:30;display:grid;place-items:center;overflow:auto;
+  padding:24px var(--gutter-r) 24px var(--gutter-l);
+  background:radial-gradient(ellipse at 50% 42%,rgba(10,5,14,.46) 0%,rgba(7,4,10,.92) 72%);
+  transition:opacity 1.4s ease}
+.intro.out{opacity:0;pointer-events:none}
+.intro-in{width:min(680px,100%);display:grid;gap:30px;justify-items:center;text-align:center}
+.go{height:58px;padding:0 48px;border-radius:29px;border:1px solid rgba(255,179,217,.55);background:rgba(224,80,154,.14);color:var(--ink);cursor:pointer;
+  font-family:var(--font-display);font-style:italic;font-weight:600;font-size:27px;letter-spacing:.04em;
+  box-shadow:0 0 44px rgba(224,80,154,.2);transition:background .3s,transform .3s,opacity .3s}
+.go:hover:not(:disabled){background:rgba(224,80,154,.28);transform:translateY(-1px)}
+.go:disabled{opacity:.55;cursor:default;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.go:focus-visible,.next:focus-visible,.x:focus-visible,.pill:focus-visible,.row:focus-visible{outline:2px solid var(--orchid-soft);outline-offset:3px}
+.hint{margin:0;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.msg{font-family:var(--font-display);font-weight:500;font-size:clamp(21px,3.5vw,32px);line-height:1.42;text-wrap:pretty;text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.msg p{margin:0 0 .85em}
+.msg .w{display:inline-block;white-space:nowrap}
+.msg .c{opacity:0;transition:opacity .55s ease}
+.msg .c.on{opacity:1}
+.msg .em{color:var(--orchid-soft);font-weight:600;letter-spacing:.05em}
+.next{height:40px;padding:0 20px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;font-size:13px;letter-spacing:.06em;transition:all .4s}
+.next.primary{color:var(--ink);border-color:rgba(255,179,217,.55);background:rgba(224,80,154,.14);font-size:14px}
+.next:hover{border-color:rgba(255,205,224,.5);color:var(--ink)}
+.intro:not(.idle) .go,.intro:not(.idle) .hint{display:none}
+.intro.idle .msg,.intro.idle .next{display:none}
+
+/* panel de palabras */
+.drawer{position:absolute;z-index:15;top:62px;right:var(--gutter-r);bottom:76px;width:min(380px,calc(100% - 32px));
+  display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(14,8,19,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transform:translateX(calc(100% + 28px));visibility:hidden;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.drawer.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#stage.drawer-open .legend{opacity:0;pointer-events:none}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dr-head h2{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--mute)}
+.dr-head h2 em{font-style:normal;color:var(--ink);margin-left:8px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
+.x:hover{border-color:rgba(255,205,224,.4)}
+.x svg{width:12px;height:12px}
+.search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:rgba(255,255,255,.03);color:var(--mute)}
+.search svg{width:14px;height:14px;flex:none}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px}
+.search input::placeholder{color:var(--mute)}
+.search:focus-within{border-color:var(--orchid-soft)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%}
+.pill[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.dsel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:66px;display:grid;gap:3px;align-content:center}
+.dsel-t{font-family:var(--font-display);font-weight:600;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+.dsel-t.mono{font-family:var(--font-mono);font-weight:500;font-size:14px;line-height:1.4}
+.dsel-m{font-size:12.5px;color:var(--mute)}
+.dsel-m b{color:var(--ink);font-weight:500}
+.dlist{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,205,224,.25) transparent;overscroll-behavior:contain}
+.dlist li[hidden]{display:none}
+.row{display:grid;grid-template-columns:8px minmax(0,.9fr) minmax(0,1.2fr) 14px;gap:10px;align-items:center;width:100%;min-height:40px;padding:5px 8px;background:none;border:0;border-bottom:1px solid rgba(255,205,224,.07);text-align:left;cursor:pointer;font-size:12.5px;color:var(--mute)}
+.row i{width:7px;height:7px;border-radius:50%}
+.row .rp{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rp.mono{font-family:var(--font-mono);font-weight:500;font-size:12px}
+.row .rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rf{color:var(--gold)}
+.row:hover{background:rgba(255,205,224,.05)}
+.row[aria-current="true"]{background:rgba(224,80,154,.16);color:var(--ink)}
+.dempty{padding:18px 8px;color:var(--mute);font-size:13px}
+
+@media (max-width:719px){
+  .controls{gap:6px;max-width:none}
+  .btn{width:34px;padding:0;justify-content:center}
+  .counters{gap:14px}
+  .counter .num{font-size:22px}
+  .counter .tot{font-size:11px}
+  #bExplore{display:none!important}
+  .drawer{top:auto;left:var(--gutter-l);right:var(--gutter-r);bottom:8px;width:auto;height:min(66%,540px);
+    transform:translateY(calc(100% + 16px))}
+  .drawer.open{transform:none}
+  .go{height:54px;padding:0 40px;font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){.go:disabled{animation:none}.msg .c{transition:none}}
+
+@supports (height:100dvh){html,body{height:100dvh}}
+
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="gl" aria-label="Orquídea en 3D formada por la frase «te amo» en cientos de idiomas. Toca una palabra para ver su idioma, arrastra para girar y usa la rueda o pellizca para acercar."></canvas>
+  <div class="vig"></div>
+
+  <div class="hud streaming" id="hud">
+    <header class="counters">
+      <div class="counter"><span class="lbl">frases</span><span class="num" id="cSent">0</span><span class="tot" id="cSentT"></span></div>
+      <div class="counter"><span class="lbl">idiomas</span><span class="num" id="cLang">0</span><span class="tot" id="cLangT"></span></div>
+    </header>
+
+    <div class="controls">
+      <button class="btn" id="bExplore" type="button" aria-pressed="false" aria-label="Explorar las frases una por una">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+        <span id="tExplore">Explorar frases</span>
+      </button>
+      <button class="btn" id="bWords" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Ver todas las palabras y su idioma">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.4" cy="4" r=".7" fill="currentColor"/><circle cx="2.4" cy="8" r=".7" fill="currentColor"/><circle cx="2.4" cy="12" r=".7" fill="currentColor"/></svg>
+        <span>Palabras</span>
+      </button>
+      <button class="btn" id="bSound" type="button" aria-pressed="false" aria-label="Activar o silenciar la música">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6v4h2.6L8 12.8V3.2L4.6 6z"/><g id="icOn"><path d="M10.4 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.2 3.8a6 6 0 0 1 0 8.4"/></g><path id="icOff" d="m10.5 6 3.5 4m0-4-3.5 4" hidden/></svg>
+        <span id="tSound">Música</span>
+      </button>
+      <button class="btn" id="bPause" type="button" aria-label="Pausar la animación">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="icPause"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg>
+        <span id="tPause">Pausar</span>
+      </button>
+      <button class="btn" id="bReplay" type="button" aria-label="Reiniciar la animación">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1"/><path d="M2.5 2.5v3.4h3.4"/></svg>
+        <span>Reiniciar</span>
+      </button>
+      <button class="btn" id="bCam" type="button" aria-pressed="false" aria-label="Alternar cámara automática">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5 8 2.5l6 3v5l-6 3-6-3z"/><path d="M2 5.5 8 8.5l6-3M8 8.5v5"/></svg>
+        <span id="tCam">Cámara automática</span>
+      </button>
+    </div>
+
+    <div class="left">
+      <section class="panel spot" id="spot" aria-label="Frase destacada">
+        <div class="spot-top">
+          <span class="spot-kind"><i id="spDot"></i><span id="spKind"></span></span>
+          <span class="spot-nav">
+            <button type="button" id="spPrev" aria-label="Frase anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+            <button type="button" id="spNext" aria-label="Frase siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+          </span>
+        </div>
+        <div class="spot-text" id="spText"></div>
+        <div class="spot-meta" id="spMeta"></div>
+        <div class="spot-note" id="spNote"></div>
+        <span class="badge" id="spBadge" hidden>◇ reconstruida, discutida o sin verificar</span>
+      </section>
+
+      <section class="panel code" id="code" aria-label="Vista previa de languageData.json">
+        <div class="code-bar"><span class="tl"><i></i><i></i><i></i></span><span>languageData.json</span></div>
+        <div class="code-body" id="codeBody" aria-hidden="true"></div>
+        <div class="code-foot"><span><i class="live"></i>en vivo</span><span id="codeLn">Ln 1</span></div>
+      </section>
+    </div>
+
+    <nav class="legend" id="legend" aria-label="Filtrar por tipo de idioma"></nav>
+
+    <footer class="rail">
+      <div class="caption" id="caption"></div>
+      <div class="phases" id="phases">
+        <button class="ph" type="button" data-t="0"><span class="bar"><b></b></span>capullo</button>
+        <button class="ph" type="button" data-t="7"><span class="bar"><b></b></span>tallo</button>
+        <button class="ph" type="button" data-t="12"><span class="bar"><b></b></span>flor</button>
+        <button class="ph" type="button" data-t="25"><span class="bar"><b></b></span>cita</button>
+        <span class="clock" id="clock">00:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <p class="quote" id="quote">El amor no tiene idioma, y aun así cada idioma sabe cómo decirlo.<small>Para Valentina</small></p>
+
+  <aside class="drawer" id="drawer" aria-label="Todas las palabras" aria-hidden="true">
+    <div class="dr-head">
+      <h2>Palabras<em id="dCount"></em></h2>
+      <button class="x" id="dClose" type="button" aria-label="Cerrar la lista"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8"/></svg></button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <input id="dSearch" type="search" placeholder="Buscar idioma o frase" autocomplete="off" spellcheck="false" aria-label="Buscar idioma o frase">
+    </label>
+    <div class="pills" id="dPills"></div>
+    <div class="panel dsel" id="dSel" aria-live="polite"><div class="dsel-t" id="dSelT"></div><div class="dsel-m" id="dSelM"></div></div>
+    <ul class="dlist" id="dList"></ul>
+  </aside>
+
+  <div class="intro idle" id="intro" role="dialog" aria-modal="true" aria-label="Mensaje para Valentina">
+    <div class="intro-in">
+      <button class="go" id="bGo" type="button" disabled>Preparando…</button>
+      <p class="hint">Con sonido ♪ · mejor en pantalla completa</p>
+      <div class="msg" id="msg"></div>
+      <button class="next" id="bNext" type="button">Saltar</button>
+    </div>
+  </div>
+
+  <div id="fallback" hidden>
+    <h1>El amor no tiene idioma, y aun así cada idioma sabe cómo decirlo.</h1>
+    <p>Tu navegador no pudo iniciar WebGL, así que aquí está la lista de frases sin la flor.</p>
+    <ul id="fbList"></ul>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// [idioma, frase, tipo, romanización, nota]
+// tipo: v vivo · a antiguo/histórico · c construido · f ficticio · k código
+// sufijo "?" = reconstruida, disputada o no verificada en una fuente fiable
+const DATA = [
+// ───────────── vivos: romance
+["Español","Te amo","v"],
+["Español","Te quiero","v"],
+["Español (México)","Te quiero un chingo","v","","coloquial mexicano"],
+["Caló (romaní ibérico)","Te camelo","v","","en caló «camelar» es amar"],
+["Ladino (judeoespañol)","Te kero","v"],
+["Asturiano","Quiérote","v"],
+["Gallego","Quérote","v"],
+["Catalán","T'estimo","v"],
+["Occitano","T'aimi","v"],
+["Francés","Je t'aime","v"],
+["Criollo haitiano","Mwen renmen ou","v"],
+["Papiamento","Mi stima bo","v"],
+["Italiano","Ti amo","v"],
+["Italiano","Ti voglio bene","v","","cariño, afecto"],
+["Napolitano","Te voglio bene","v"],
+["Siciliano","Ti vogghiu beni","v"],
+["Veneciano","Te voio ben","v"],
+["Friulano","Ti vuei ben","v"],
+["Corso","Ti tengu caru","v"],
+["Portugués","Eu te amo","v"],
+["Portugués (Portugal)","Amo-te","v"],
+["Rumano","Te iubesc","v"],
+// ───────────── vivos: germánicas
+["Alemán","Ich liebe dich","v"],
+["Luxemburgués","Ech hunn dech gär","v"],
+["Neerlandés","Ik hou van je","v"],
+["Frisón occidental","Ik hâld fan dy","v"],
+["Afrikáans","Ek is lief vir jou","v"],
+["Yidis","איך האב דיך ליב","v","ikh hob dikh lib"],
+["Sueco","Jag älskar dig","v"],
+["Noruego","Jeg elsker deg","v"],
+["Danés","Jeg elsker dig","v"],
+["Islandés","Ég elska þig","v"],
+["Feroés","Eg elski teg","v"],
+["Inglés","I love you","v"],
+["Inglés (jerga)","Luv ya","v"],
+["Criollo jamaiquino","Mi luv yuh","v"],
+// ───────────── vivos: celtas y otras de Europa
+["Gaélico escocés","Tha gaol agam ort","v"],
+["Irlandés","Tá grá agam duit","v"],
+["Manés","Ta graih aym ort","v"],
+["Galés","Rwy'n dy garu di","v"],
+["Bretón","Karout a ran ac'hanout","v"],
+["Córnico","My a'th kar","v"],
+["Vasco","Maite zaitut","v"],
+["Maltés","Inħobbok","v"],
+["Albanés","Të dua","v"],
+["Griego","Σε αγαπώ","v","se agapó"],
+["Turco","Seni seviyorum","v"],
+["Romaní","Kamav tut","v"],
+// ───────────── vivos: eslavas, bálticas, urálicas
+["Polaco","Kocham cię","v"],
+["Checo","Miluji tě","v"],
+["Eslovaco","Milujem ťa","v"],
+["Esloveno","Ljubim te","v"],
+["Croata","Volim te","v"],
+["Serbio","Волим те","v","volim te"],
+["Búlgaro","Обичам те","v","obicham te"],
+["Macedonio","Те сакам","v","te sakam"],
+["Ruso","Я тебя люблю","v","ya tebya lyublyu"],
+["Ucraniano","Я тебе кохаю","v","ya tebe kokhayu"],
+["Bielorruso","Я цябе кахаю","v","ya tsyabe kakhayu"],
+["Lituano","Aš tave myliu","v"],
+["Letón","Es tevi mīlu","v"],
+["Finés","Minä rakastan sinua","v"],
+["Estonio","Ma armastan sind","v"],
+["Húngaro","Szeretlek","v"],
+["Sami del norte","Mun ráhkistan du","v?","","no pude verificarla en una fuente; de memoria"],
+// ───────────── vivos: Cáucaso, Asia occidental y central
+["Georgiano","მიყვარხარ","v","miqvarkhar"],
+["Armenio","Ես քեզ սիրում եմ","v","yes kez sirum em"],
+["Azerí","Mən səni sevirəm","v"],
+["Persa","دوستت دارم","v","dustat dāram"],
+["Kurdo (kurmanji)","Ez ji te hez dikim","v"],
+["Tayiko","Ман туро дӯст медорам","v","man turo dūst medoram"],
+["Árabe","أحبك","v","uḥibbuka"],
+["Árabe egipcio","بحبك","v","baḥebbak"],
+["Árabe marroquí","كنبغيك","v","kanbghik"],
+["Hebreo","אני אוהב אותך","v","ani ohev otkha"],
+["Mongol","Би чамд хайртай","v","bi chamd khairtai"],
+["Kazajo","Мен сені жақсы көремін","v","men seni jaqsı köremin"],
+["Uzbeko","Men seni sevaman","v"],
+["Kirguís","Мен сени сүйөм","v","men seni süyöm"],
+["Turcomano","Men seni söýýärin","v"],
+["Tártaro","Мин сине яратам","v","min sine yaratam"],
+["Uigur","مەن سېنى ياخشى كۆرىمەن","v"],
+// ───────────── vivos: África
+["Amárico","እወድሃለሁ","v","ewedihalehu"],
+["Somalí","Waan ku jeclahay","v"],
+["Suajili","Nakupenda","v"],
+["Hausa","Ina son ka","v"],
+["Yoruba","Mo nífẹ̀ẹ́ rẹ","v"],
+["Igbo","A hụrụ m gị n'anya","v"],
+["Zulú","Ngiyakuthanda","v"],
+["Xhosa","Ndiyakuthanda","v"],
+["Sesotho","Ke a u rata","v"],
+["Setsuana","Ke a go rata","v"],
+["Shona","Ndinokuda","v"],
+["Chichewa","Ndimakukonda","v"],
+["Suazi","Ngiyakutsandza","v"],
+["Tsonga","Ndza ku rhandza","v"],
+["Luganda","Nkwagala","v"],
+["Kinyarwanda","Ndagukunda","v"],
+["Lingala","Nalingi yo","v"],
+["Wolof","Bëgg naa la","v"],
+["Twi","Me dɔ wo","v"],
+["Malgache","Tia anao aho","v"],
+// ───────────── vivos: Asia meridional
+["Hindi","मैं तुमसे प्यार करता हूँ","v","main tumse pyaar karta hoon"],
+["Bengalí","আমি তোমাকে ভালোবাসি","v","ami tomake bhalobashi"],
+["Urdu","میں تم سے پیار کرتا ہوں","v","main tum se pyaar karta hoon"],
+["Panyabí","ਮੈਂ ਤੁਹਾਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ","v","main tuhānū pyār kardā hāṅ"],
+["Guyaratí","હું તને પ્રેમ કરું છું","v","hũ tane prem karũ chhũ"],
+["Maratí","मी तुझ्यावर प्रेम करतो","v","mī tujhyāvar prem karto"],
+["Tamil","நான் உன்னை காதலிக்கிறேன்","v","nāṉ uṉṉai kātalikkiṟēṉ"],
+["Telugu","నేను నిన్ను ప్రేమిస్తున్నాను","v","nēnu ninnu prēmistunnānu"],
+["Canarés","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","v","nānu ninnannu prītisuttēne"],
+["Malayalam","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","v","ñān ninne snēhikkunnu"],
+["Cingalés","මම ඔයාට ආදරෙයි","v","mama oyāṭa ādarei"],
+["Nepalí","म तिमीलाई माया गर्छु","v","ma timīlāī māyā garchu"],
+["Odia","ମୁଁ ତୁମକୁ ଭଲ ପାଏ","v","mu tumaku bhala pāē"],
+["Asamés","মই তোমাক ভাল পাওঁ","v","moi tomak bhal paü"],
+// ───────────── vivos: Asia oriental y sudoriental
+["Chino mandarín","我爱你","v","wǒ ài nǐ"],
+["Cantonés","我愛你","v","ngóh oi néih"],
+["Shanghainés","阿拉爱侬","v"],
+["Japonés","愛してる","v","aishiteru"],
+["Japonés","月が綺麗ですね","v?","tsuki ga kirei desu ne","«qué hermosa luna»; se atribuye a Natsume Sōseki, probablemente apócrifo"],
+["Coreano","사랑해","v","saranghae"],
+["Tailandés","ฉันรักคุณ","v","chan rak khun"],
+["Lao","ຂ້ອຍຮັກເຈົ້າ","v","khoi hak chao"],
+["Jemer","ខ្ញុំស្រលាញ់អ្នក","v","khnhom srolanh neak"],
+["Vietnamita","Anh yêu em","v","","de un hombre a una mujer"],
+["Vietnamita","Em yêu anh","v","","de una mujer a un hombre"],
+["Birmano","မင်းကို ချစ်တယ်","v","min go chit tal"],
+["Hmong","Kuv hlub koj","v"],
+["Malayo","Saya cintakan awak","v"],
+["Indonesio","Aku cinta kamu","v"],
+["Javanés","Aku tresna marang kowe","v"],
+["Sundanés","Abdi bogoh ka anjeun","v"],
+["Tagalo","Mahal kita","v"],
+["Cebuano","Gihigugma tika","v"],
+["Hiligainón","Palangga ta ka","v"],
+["Tetun","Ha'u hadomi ó","v?","","no pude verificarla en una fuente; de memoria"],
+// ───────────── vivos: Oceanía
+["Chamorro","Hu guaiya hao","v"],
+["Maorí","Kei te aroha au ki a koe","v"],
+["Hawaiano","Aloha wau iā ʻoe","v"],
+["Samoano","Ou te alofa ia te oe","v"],
+["Tongano","ʻOku ou ʻofa atu","v"],
+["Fiyiano","Au domoni iko","v"],
+["Tahitiano","Ua here vau ia oe","v"],
+["Tok Pisin","Mi laikim yu","v"],
+["Bislama","Mi lavem yu","v"],
+// ───────────── vivos: América
+["Quechua","Munakuyki","v"],
+["Guaraní","Rohayhu","v"],
+["Náhuatl","Nimitztlazohtla","v","","náhuatl clásico y moderno"],
+["Navajo","Ayóó'ánííníshní","v"],
+["Ojibwa","Gizaagi'in","v"],
+["Cree","Kisâkihitin","v"],
+["Groenlandés","Asavakkit","v"],
+["Lengua de señas americana","🤟","v","","gesto «ILY»: pulgar, índice y meñique extendidos"],
+// ───────────── antiguos e históricos
+["Latín","Te amo","a"],
+["Latín","Amo te","a"],
+["Griego antiguo","Ἀγαπῶ σε","a","agapô se"],
+["Griego antiguo","Φιλῶ σε","a","philô se"],
+["Hebreo bíblico","אָהַבְתִּי אֶתְכֶם","a","ahavti etkhem","Malaquías 1:2: «los he amado»"],
+["Hebreo bíblico","אֲנִי לְדוֹדִי וְדוֹדִי לִי","a","ani ledodi vedodi li","Cantar de los Cantares 6:3: «yo soy de mi amado y mi amado es mío»"],
+["Egipcio antiguo","iT wi mrwt.f","a","","canción de amor del Reino Nuevo (transliteración): «su amor me ha robado»"],
+["Acadio","râmu","a?","","solo se atestigua el verbo «amar»; no conozco una frase fija"],
+["Sánscrito","अहं त्वां प्रेम करोमि","a?","ahaṃ tvāṃ prema karomi","sánscrito moderno; no hay una fórmula clásica fija"],
+["Tamil sangam","அன்புடை நெஞ்சம் தாம் கலந்தனவே","a","anpuṭai neñcam tām kalantaṉavē","Kuruntokai 40: «nuestros corazones amantes se han mezclado»"],
+["Chino clásico","心悅君兮君不知","a","xīn yuè jūn xī jūn bù zhī","Canción del barquero de Yue (c. 528 a. C.): «mi corazón te ama y tú no lo sabes»"],
+["Chino clásico","執子之手，與子偕老","a","zhí zǐ zhī shǒu, yǔ zǐ xié lǎo","Shijing: «tomar tu mano y envejecer contigo»"],
+["Nórdico antiguo","Ek elska þik","a?","","reconstrucción gramatical"],
+["Inglés antiguo","Ic þē lufie","a?","","reconstrucción gramatical"],
+["Gótico","Ik frijō þuk","a?","","reconstrucción gramatical"],
+["Inglés medio","Y loue þe","a?","","reconstrucción gramatical"],
+["Francés antiguo","Je t'aim","a?","","reconstrucción gramatical"],
+["Alto alemán medio","Ich minne dich","a?","","reconstrucción gramatical"],
+["Eslavo eclesiástico","ljubljǫ tę","a?","","reconstrucción gramatical, en transliteración"],
+["Inglés isabelino","I love thee","a","","inglés de Shakespeare y de la Biblia del rey Jaime"],
+// ───────────── construidos
+["Esperanto","Mi amas vin","c"],
+["Esperanto","Mi vin amas","c","","orden alterno, igual de válido"],
+["Interlingua","Io te ama","c"],
+["Ido","Me amas vu","c"],
+["Lojban","mi prami do","c"],
+["Toki Pona","mi olin e sina","c"],
+// ───────────── ficticios
+["Minionés (Minions)","Tulaliloo ti amo","f?","","frase popular, mezcla de italiano e invención; no la pude verificar en una fuente oficial"],
+["Dothraki (Juego de Tronos)","Anha zhilak yera","f","","lengua creada por David J. Peterson"],
+["Alto valyrio (Juego de Tronos)","Avy jorrāelan","f","","lengua creada por David J. Peterson"],
+["Na'vi (Avatar)","Nga yawne lu oer","f","","«tú eres amada para mí»"],
+["Na'vi (Avatar)","Oel ngati kameie","f","","«te veo»: expresión de vínculo profundo entre los Na'vi"],
+["Klingon (Star Trek)","qamuSHa'","f?","","la forma popular, pero discutida: muSHa' sería «des-odiar» y el klingon no tiene una palabra única para «amor»"],
+["Quenya (Tolkien)","Melin tye","f?","","reconstrucción de aficionados; Tolkien nunca la escribió"],
+["Sindarin (Tolkien)","Gi melin","f?","","reconstrucción de aficionados; variantes: «le melin», «melin gin»"],
+["Mando'a (Star Wars)","Ni kar'tayli gar darasuum","f","","Star Wars Legends (Republic Commando: Triple Zero); aprox. «te llevo en el corazón para siempre»"],
+["Ewokés (Star Wars)","Meechoo nuv kush","f?","","aparece solo en una lista de blog; no verificada"],
+["Furbish (Furby)","Kah may-may u-nye","f?","","aparece solo en una lista de blog; no verificada"],
+// ───────────── códigos
+["Binario (ASCII)","01010100 01100101 00100000 01100001 01101101 01101111","k"],
+["Hexadecimal","54 65 20 61 6D 6F","k"],
+["Base64","VGUgYW1v","k"],
+["ROT13","Gr nzb","k"],
+["Código Morse","- . / .- -- ---","k"],
+["Braille","⠞⠑ ⠁⠍⠕","k"],
+["Leet","73 4m0","k"],
+["Pig Latin","Iway ovelay ouyay","k"],
+["Mensajes de texto","tqm","k","","te quiero mucho"],
+["Mensajes de texto","tkm","k","","te quiero mucho"],
+["Mensajes de texto","ily","k","","I love you"],
+["Emoticono","<3","k"],
+["Emoji","🫶","k"],
+["Emoji","❤️","k"],
+["Python","print(\"Te amo\")","k"],
+["JavaScript","console.log(\"Te amo\")","k"],
+["C","printf(\"Te amo\\n\");","k"],
+["C++","std::cout << \"Te amo\";","k"],
+["Java","System.out.println(\"Te amo\");","k"],
+["Rust","println!(\"Te amo\");","k"],
+["Go","fmt.Println(\"Te amo\")","k"],
+["Luau (Roblox)","warn(\"Te amo\")","k","","warn imprime en amarillo en la consola de Roblox"],
+["Arduino","Serial.println(\"Te amo\");","k"],
+["SQL","SELECT 'Te amo';","k"],
+["Bash","echo \"Te amo\"","k"],
+["MATLAB","disp('Te amo')","k"],
+];
+
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var clamp=function(x,a,b){return Math.min(b,Math.max(a,x))};
+var smooth=function(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+var fmt=function(n){return Math.round(n).toLocaleString('es-MX')};
+var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var norm=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+var stage=$('#stage');
+
+/* ───────── datos ───────── */
+var KINDS=[
+  {name:'Vivos',one:'vivo',css:'var(--petal)',rgb:[1.0,0.44,0.62]},
+  {name:'Antiguos',one:'antiguo o histórico',css:'var(--gold)',rgb:[1.0,0.78,0.50]},
+  {name:'Construidos',one:'construido',css:'var(--lilac)',rgb:[0.75,0.62,1.0]},
+  {name:'Ficticios',one:'ficticio',css:'var(--sky)',rgb:[0.50,0.91,1.0]},
+  {name:'Códigos',one:'código',css:'var(--stem)',rgb:[0.42,0.95,0.71]}
+];
+var KIDX={v:0,a:1,c:2,f:3,k:4};
+var items=DATA.map(function(d){return{lang:d[0],text:d[1],kind:KIDX[d[2][0]],flag:d[2].slice(-1)==='?',tr:d[3]||'',note:d[4]||''}});
+var P=items.length;
+var uniqueLangs=new Set(items.map(function(i){return i.lang})).size;
+var N=20000;
+var kindCount=[0,0,0,0,0];items.forEach(function(i){kindCount[i.kind]++});
+var flagged=items.filter(function(i){return i.flag}).length;
+
+$('#cSentT').textContent='de '+fmt(N);
+$('#cLangT').textContent='de '+uniqueLangs;
+$('#caption').innerHTML='“te amo” escrito <b>'+fmt(N)+'</b> veces, en '+uniqueLangs+' idiomas, para ti';
+$('#dCount').textContent=P;
+
+/* ───────── leyenda ───────── */
+var legend=$('#legend');
+KINDS.forEach(function(k,i){
+  var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.dataset.k=i;
+  b.style.setProperty('--c',k.css);
+  b.innerHTML='<i style="background:'+k.css+'"></i>'+k.name+'<em>'+kindCount[i]+'</em>';
+  legend.appendChild(b);
+});
+var ln=document.createElement('p');ln.className='legend-note';ln.textContent='◇ '+flagged+' formas son reconstrucciones, discutidas o sin verificar. Se marcan al verlas.';legend.appendChild(ln);
+
+/* ───────── fallback sin WebGL ───────── */
+function showFallback(){
+  $('#hud').hidden=true;$('#gl').hidden=true;$('.vig').hidden=true;$('#quote').hidden=true;$('#intro').hidden=true;$('#drawer').hidden=true;
+  var ul=$('#fbList');ul.innerHTML=items.map(function(i){return'<li><b>'+esc(i.lang)+'</b> · '+esc(i.text)+'</li>'}).join('');
+  $('#fallback').hidden=false;
+}
+if(typeof THREE==='undefined'){showFallback();return}
+
+var canvas=$('#gl');
+var renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){showFallback();return}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x07040a,1);
+var scene=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(38,1,0.05,100);
+
+/* ───────── atlas de texto ───────── */
+var CW=320,CH=48,AW=4096;
+function buildAtlas(){
+  var cols=Math.floor(AW/CW),rows=Math.ceil(P/cols),AH=1;
+  while(AH<rows*CH)AH<<=1;
+  var cv=document.createElement('canvas');cv.width=AW;cv.height=AH;
+  var g=cv.getContext('2d');g.clearRect(0,0,AW,AH);g.fillStyle='#fff';g.textBaseline='alphabetic';
+  var rects=new Float32Array(P*4);
+  items.forEach(function(it,i){
+    var cx=(i%cols)*CW,cy=Math.floor(i/cols)*CH;
+    var mono=it.kind===4;
+    var size=mono?24:31;
+    var fam=mono?'"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace':'"Cormorant Garamond","Noto Serif",Georgia,serif';
+    var wt=mono?'500':'600';
+    g.font=wt+' '+size+'px '+fam;
+    var m=g.measureText(it.text);
+    var w=m.width,asc=m.actualBoundingBoxAscent||size*0.8,desc=m.actualBoundingBoxDescent||size*0.2;
+    var sc=Math.min((CW-14)/w,(CH-8)/(asc+desc),1);
+    if(sc<1){size=size*sc;g.font=wt+' '+size+'px '+fam;m=g.measureText(it.text);w=m.width;asc=(m.actualBoundingBoxAscent||size*0.8);desc=(m.actualBoundingBoxDescent||size*0.2)}
+    var x=cx+(CW-w)/2,y=cy+CH/2+(asc-desc)/2;
+    g.fillText(it.text,x,y);
+    var wpx=Math.min(w+10,CW);
+    rects[i*4]=(cx+(CW-wpx)/2)/AW;rects[i*4+1]=1-(cy+CH)/AH;rects[i*4+2]=wpx/AW;rects[i*4+3]=CH/AH;
+    it.wpx=wpx;
+  });
+  var tex=new THREE.CanvasTexture(cv);
+  tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
+  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
+  return {tex:tex,rects:rects};
+}
+
+/* ───────── instancias ───────── */
+function rngf(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ell(u,c){var x=(u-c)/(u<c?c:1-c);return Math.sqrt(Math.max(0,1-x*x))}
+/* misma forma que en el shader: 0-2 sépalos, 3-4 pétalos, 5 labelo */
+function organShape(org,u){
+  if(org<3)return ell(u,0.45);
+  if(org<5)return Math.pow(ell(u,0.55),0.75);
+  return ell(u,0.38)*(1-0.5*smooth(0.35,0.8,u));
+}
+function flowerScale(f){return f<5?1-0.055*f:0.55-0.13*(f-5)}
+var LEAF_L=[2.0,2.2,1.7,1.6];
+function buildInstances(atlas){
+  var R=rngf(20261219);
+  var info=new Float32Array(N*4),rnd=new Float32Array(N*4),uvr=new Float32Array(N*4),siz=new Float32Array(N*4),phr=new Float32Array(N);
+  var order=items.map(function(_,i){return i});
+  for(var i=order.length-1;i>0;i--){var j=Math.floor(R()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+  var nStem=1700,nRoot=1500,nLeaf=4600,nFl=N-nStem-nRoot-nLeaf;
+  var counts={flower:nFl,stem:nStem,leaf:nLeaf,root:nRoot};
+  var n=0;
+  function put(type,a,b,c,hq){
+    var p=order[n%P];var it=items[p];
+    info[n*4]=type;info[n*4+1]=a;info[n*4+2]=b;info[n*4+3]=c;
+    rnd[n*4]=R();rnd[n*4+1]=R();rnd[n*4+2]=R();rnd[n*4+3]=R();
+    uvr[n*4]=atlas.rects[p*4];uvr[n*4+1]=atlas.rects[p*4+1];uvr[n*4+2]=atlas.rects[p*4+2];uvr[n*4+3]=atlas.rects[p*4+3];
+    var h=hq*(0.72+0.6*R());
+    siz[n*4]=h*it.wpx/CH;siz[n*4+1]=h;siz[n*4+2]=it.kind;siz[n*4+3]=0.55+0.45*R();
+    phr[n]=p;
+    n++;
+  }
+  function pickW(w){var s=0,k;for(k=0;k<w.length;k++)s+=w[k];var r=R()*s;for(k=0;k<w.length;k++){r-=w[k];if(r<=0)return k}return w.length-1}
+  var fw=[];for(var f=0;f<7;f++)fw.push(Math.pow(flowerScale(f),2)*(f>4?0.55:1));
+  var ow=[0.092,0.083,0.083,0.333,0.333,0.078];
+  var k,u;
+  for(k=0;k<nFl;k++){
+    var fi=pickW(fw),org=pickW(ow);
+    for(;;){u=R();if(R()<organShape(org,u)+0.04)break}
+    put(0,fi*8+org,u,R()*2-1,0.024*flowerScale(fi));
+  }
+  for(k=0;k<nStem;k++)put(1,R(),R(),0,0.02);
+  var lw=LEAF_L.map(function(l){return l*l});
+  for(k=0;k<nLeaf;k++){
+    var li=pickW(lw);
+    for(;;){u=R();if(R()<Math.pow(Math.max(Math.sin(Math.PI*Math.pow(u,0.7)),0),0.8)+0.03)break}
+    put(2,li,u,R()*2-1,0.04);
+  }
+  for(k=0;k<nRoot;k++)put(3,1+Math.floor(R()*4),R(),R(),0.016);
+  return {info:info,rnd:rnd,uvr:uvr,siz:siz,phr:phr,counts:counts};
+}
+
+
+/* ───────── shaders ───────── */
+/* Toda la geometría de la planta (espiga arqueada, 7 flores, hojas y raíces) se calcula en el vertex shader.
+   Cada instancia es un rectángulo con una frase; se orienta sobre la superficie paramétrica. */
+var VERT=[
+'uniform float uTime,uForm,uStem,uLeaf,uOpen,uFocus,uFocusAmt,uDim,uSel,uSelAmt;',
+'uniform vec3 uKindColor[5];',
+'attribute vec4 aInfo,aRand,aUV,aSize;',
+'attribute float aPhrase;',
+'varying vec2 vUv;varying vec4 vCol;',
+'#ifdef PICK',
+'varying float vPick;',
+'#endif',
+'#define PI 3.14159265',
+'const float FL=0.8;',
+'vec3 gXf;float gO;',
+'vec3 nrm(vec3 x){return x/max(length(x),1e-5);}',
+'float easeOut(float x){x=clamp(x,0.,1.);return 1.-pow(1.-x,3.);}',
+'mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}',
+'float ell(float u,float c){float x=(u-c)/(u<c?c:1.-c);return sqrt(max(1.-x*x,0.));}',
+/* espiga arqueada */
+'vec3 archC(float t){return vec3(-0.5+3.4*(1.-cos(1.45*t)),-2.6+4.4*sin(1.45*t),0.15*sin(4.*t));}',
+'vec3 stemPos(float t,float phi){',
+'  vec3 c=archC(t);vec3 T=nrm(archC(t+0.01)-archC(t-0.01));',
+'  vec3 N=nrm(cross(T,vec3(0.,0.,1.)));vec3 B=cross(T,N);float rad=0.045-0.015*t;',
+'  return c+rad*(cos(phi)*N+sin(phi)*B);}',
+/* flor: 6 órganos (0 sépalo dorsal, 1-2 sépalos laterales, 3-4 pétalos, 5 labelo) */
+'vec3 flowerPos(float f,float org,float u,float v,float open){',
+'  float sg=(mod(f,2.)<0.5)?1.:-1.;',
+'  float t=0.40+f*0.10;',
+'  vec3 S=archC(t);vec3 T=nrm(archC(t+0.01)-archC(t-0.01));',
+'  vec3 No=nrm(vec3(-T.y,T.x,0.));',
+'  vec3 n=nrm(No*0.28*sg+vec3(0.,0.,0.9)+T*0.15);',
+'  vec3 Yf=nrm(vec3(0.,1.,0.)-n*n.y);vec3 Xf=cross(Yf,n);gXf=Xf;',
+'  vec3 anchor=S+No*0.20*sg+vec3(0.,0.,sg*0.10);',
+'  float bud=step(4.5,f);',
+'  float o=clamp((open-f*0.15)/0.4,0.,1.);o=o*o*(3.-2.*o);o=mix(o,0.06*open,bud);gO=o;',
+'  float Fs=mix(1.-0.055*f,0.55-0.13*(f-5.),bud)*FL;',
+'  float phi,L,Wm,tilt,Rmax,Lb,zoff=0.;',
+'  if(org<0.5){phi=0.;L=.52;Wm=.18;tilt=.12;Rmax=.21;Lb=.50;}',
+'  else if(org<1.5){phi=-2.55;L=.50;Wm=.17;tilt=.12;Rmax=.21;Lb=.50;}',
+'  else if(org<2.5){phi=2.55;L=.50;Wm=.17;tilt=.12;Rmax=.21;Lb=.50;}',
+'  else if(org<3.5){phi=-1.50;L=.74;Wm=.46;tilt=.06;Rmax=.18;Lb=.46;zoff=.02;}',
+'  else if(org<4.5){phi=1.50;L=.74;Wm=.46;tilt=.06;Rmax=.18;Lb=.46;zoff=.02;}',
+'  else{phi=PI;L=.36;Wm=.22;tilt=.22;Rmax=.13;Lb=.40;zoff=.035;}',
+'  float shp;',
+'  if(org<2.5)shp=ell(u,.45);',
+'  else if(org<4.5)shp=pow(ell(u,.55),.75);',
+'  else shp=ell(u,.38)*(1.-.5*smoothstep(.35,.8,u));',
+'  float wl=Wm*shp;',
+/* abierta: lámina casi plana que se curva hacia el frente */
+'  float k=0.11;',
+'  float rr=0.03+L*(sin(tilt+k*u)-sin(tilt))/k;',
+'  float zz=L*(cos(tilt)-cos(tilt+k*u))/k+zoff;',
+'  float lat=v*wl;',
+'  zz+=0.09*v*v*wl*smoothstep(0.05,0.5,u);',
+'  zz+=0.012*sin(u*9.+v*3.+f)*smoothstep(0.5,0.95,u)*abs(v);',
+'  vec2 rd=vec2(sin(phi),cos(phi));vec2 ld=vec2(cos(phi),-sin(phi));',
+'  vec3 po=vec3(rd*rr+ld*lat,zz);',
+/* cerrada: gota de revolución a lo largo del eje de la flor */
+'  float R=Rmax*sin(PI*pow(max(u,0.),0.75));',
+'  float th=phi+v*0.95;',
+'  vec3 pc=vec3(R*sin(th),R*cos(th),Lb*u);',
+'  vec3 bd=nrm(vec3(dot(T,Xf),dot(T,Yf),dot(T,n))+vec3(0.,0.,0.55));',
+'  vec3 e1=nrm(cross(vec3(0.,1.,0.),bd));vec3 e2=cross(bd,e1);',
+'  pc=e1*pc.x+e2*pc.y+bd*pc.z;',
+'  vec3 p=mix(pc,po,o);',
+'  return anchor+(Xf*p.x+Yf*p.y+n*p.z)*Fs;}',
+/* hojas anchas que salen de la base */
+'vec3 leafPos(float li,float u,float v,float grow){',
+'  float az,L;',
+'  if(li<0.5){az=0.20;L=2.0;}else if(li<1.5){az=2.95;L=2.2;}else if(li<2.5){az=1.25;L=1.7;}else{az=4.55;L=1.6;}',
+'  L*=grow;',
+'  float r=0.08+L*u;float y=L*(0.30*u-0.58*u*u);',
+'  float wl=0.26*L*pow(max(sin(PI*pow(u,0.7)),0.),0.8);',
+'  vec3 dir=vec3(cos(az),0.,sin(az));vec3 side=vec3(-sin(az),0.,cos(az));',
+'  return vec3(-0.5,-2.6,0.)+dir*r+vec3(0.,y+0.35*abs(v)*wl+0.03,0.)+side*(v*wl);}',
+/* raíces aéreas */
+'vec3 rootC(float idx,float u){',
+'  float az=idx*1.7+0.9;vec3 dir=vec3(cos(az),0.,sin(az));',
+'  float Lr=0.75+0.12*idx;float r=Lr*(1.-pow(1.-u,1.6))*0.85;',
+'  vec3 c=vec3(-0.5,-2.62,0.)+dir*r+vec3(0.,-(0.12*u+1.0*u*u),0.);',
+'  c+=vec3(0.04*sin(u*7.+idx*2.),0.,0.04*cos(u*6.+idx));',
+'  return c;}',
+'vec3 rootPos(float idx,float u,float phi){',
+'  vec3 c=rootC(idx,u);vec3 T=nrm(rootC(idx,u+0.01)-rootC(idx,max(u-0.01,0.)));',
+'  vec3 h=(abs(T.y)>0.9)?vec3(1.,0.,0.):vec3(0.,1.,0.);',
+'  vec3 N=nrm(cross(T,h));vec3 B=cross(T,N);float rad=0.032*(1.-0.45*u);',
+'  return c+rad*(cos(phi)*N+sin(phi)*B);}',
+'vec3 flowerCol(float org,float u,float rim){',
+'  vec3 deep=vec3(0.93,0.30,0.62),mid=vec3(1.0,0.60,0.80),pale=vec3(1.0,0.86,0.93);',
+'  vec3 c=mix(deep,mid,smoothstep(0.0,0.35,u));c=mix(c,pale,smoothstep(0.35,0.95,u));',
+'  if(org>4.5){',
+'    vec3 mag=vec3(0.80,0.08,0.46),gold=vec3(1.0,0.78,0.30);',
+'    c=mix(gold,mag,smoothstep(0.12,0.42,u));c=mix(c,vec3(0.95,0.28,0.64),smoothstep(0.7,1.0,u)*0.6);',
+'  }else if(org<2.5)c=mix(c,pale,0.25);',
+'  c=mix(c,vec3(0.78,0.95,0.62),0.45*(1.-gO));',
+'  return c+rim*0.12;}',
+'void main(){',
+'  float type=aInfo.x;vec3 pf,pu,pv;float appear;float delay=aRand.x*0.35;float jit;float grow=1.;',
+'  float f=0.,org=0.;',
+'  if(type<0.5){',
+'    f=floor(aInfo.y/8.+0.001);org=aInfo.y-f*8.;float u=aInfo.z,v=aInfo.w;',
+'    pf=flowerPos(f,org,u,v,uOpen);pu=flowerPos(f,org,u+0.02,v,uOpen);pv=flowerPos(f,org,u,v+0.06,uOpen);',
+'    appear=(uForm-delay)/0.65;jit=0.28;',
+'  }else if(type<1.5){',
+'    float t=aInfo.y,phi=aInfo.z*6.2831853;',
+'    pf=stemPos(t,phi);pu=stemPos(t+0.01,phi);pv=stemPos(t,phi+0.1);',
+'    appear=(uStem-t*0.72-delay*0.08)/0.28;jit=0.35;',
+'  }else if(type<2.5){',
+'    float li=aInfo.y,u=aInfo.z,v=aInfo.w;',
+'    appear=(uLeaf-li*0.14-delay*0.15)/0.45;grow=0.15+0.85*easeOut(appear);',
+'    pf=leafPos(li,u,v,grow);pu=leafPos(li,u+0.02,v,grow);pv=leafPos(li,u,v+0.05,grow);jit=0.3;',
+'  }else{',
+'    float idx=aInfo.y,u=aInfo.z,phi=aInfo.w*6.2831853;',
+'    pf=rootPos(idx,u,phi);pu=rootPos(idx,u+0.02,phi);pv=rootPos(idx,u,phi+0.1);',
+'    appear=(uLeaf-0.25-delay*0.15-u*0.3)/0.45;jit=0.35;',
+'  }',
+'  appear=clamp(appear,0.,1.);float e=easeOut(appear);',
+/* nube inicial */
+'  float a0=aRand.y*6.2831853,b0=acos(2.*aRand.z-1.);float R0=2.4+4.*aRand.w;',
+'  vec3 start=R0*vec3(sin(b0)*cos(a0),cos(b0)*1.15,sin(b0)*sin(a0));',
+'  float sw=uTime*0.07*(0.5+aRand.x);start.xz=rot(sw)*start.xz;',
+'  start.y+=0.5+sin(uTime*0.5+aRand.y*10.)*0.1;',
+'  if(type>0.5)start=start*0.55+vec3(0.,-1.4,0.);',
+'  start+=vec3(0.4,-0.6,0.);',
+'  vec3 pos=mix(start,pf,e);',
+'  pos.xz=rot((1.-e)*3.*(aRand.z-0.5))*pos.xz;',
+'  pos+=0.005*vec3(sin(uTime*1.3+aRand.x*40.),sin(uTime*1.1+aRand.y*40.),sin(uTime*1.7+aRand.z*40.))*e;',
+/* eje del texto: horizontal en la flor, a lo largo en espiga, hojas y raíces */
+'  vec3 tu=pu-pf,tv=pv-pf;vec3 A;',
+'  if(type<0.5){A=(org>2.5&&org<4.5)?tu:tv;A=nrm(A);if(dot(A,gXf)<0.)A=-A;}',
+'  else A=nrm(tu);',
+'  vec3 N0=nrm(cross(tv,tu));',
+'  float jang=(aRand.y-0.5)*2.*jit;',
+'  vec3 ex0=A*cos(jang)+cross(N0,A)*sin(jang);',
+'  vec3 ey0=cross(N0,ex0);',
+'  vec3 right=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);',
+'  vec3 up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);',
+/* selección: las copias de la frase elegida se orientan hacia la cámara, crecen y se adelantan */
+'  float isSel=(abs(aPhrase-uSel)<0.5)?1.:0.;float sa=uSelAmt*isSel;',
+'  vec3 mx=mix(right,ex0,e);vec3 my=mix(up,ey0,e);',
+'  mx=mix(mx,right,0.65*sa);my=mix(my,up,0.65*sa);',
+'  vec3 ex=mx/max(length(mx),0.01);vec3 ey=my/max(length(my),0.01);',
+'  pos+=nrm(cameraPosition-pos)*0.06*sa;',
+'  vec2 q=position.xy;',
+'  float sc=mix(1.7,1.,e)*(1.+0.9*sa);',
+'  vec3 wp=pos+ex*q.x*aSize.x*sc+ey*q.y*aSize.y*sc;',
+'  vec3 V=cameraPosition-pos;vec3 Nw=nrm(cross(ex,ey));',
+'  float flip=dot(Nw,V)<0.?1.:0.;',
+'  if(flip>0.5)Nw=-Nw;',
+'  float ux=position.x+0.5;if(flip>0.5)ux=1.-ux;',
+'  vUv=vec2(aUV.x+aUV.z*ux,aUV.y+aUV.w*(position.y+0.5));',
+'  vec3 Vn=nrm(V);float ndv=abs(dot(Nw,Vn));float rim=pow(1.-ndv,2.);',
+'  float diff=0.5+0.5*dot(Nw,nrm(vec3(0.5,0.8,0.6)));',
+'  vec3 kcol=uKindColor[int(aSize.z+0.5)];',
+'  vec3 base;float ao=1.;float mixK=0.30;',
+'  if(type<0.5){float uu=aInfo.z;base=flowerCol(org,uu,rim);ao=((org>4.5)?1.:mix(0.62,1.,smoothstep(0.,0.35,uu)))*(1.-0.24*smoothstep(0.7,1.,abs(aInfo.w)));mixK=0.24;}',
+'  else if(type<1.5)base=mix(vec3(0.40,0.66,0.38),vec3(0.62,0.86,0.58),clamp(rim*0.6+aRand.w*0.4,0.,1.));',
+'  else if(type<2.5)base=mix(vec3(0.07,0.46,0.26),vec3(0.42,0.88,0.58),clamp(rim*0.7+aRand.w*0.25+aInfo.z*0.2,0.,1.));',
+'  else base=mix(vec3(0.58,0.76,0.66),vec3(0.86,0.95,0.88),clamp(rim*0.6+aRand.w*0.4,0.,1.));',
+'  vec3 col=mix(base,kcol,mixK);',
+'  col*=((0.50+0.95*diff)*ao+rim*0.35)*aSize.w*1.18*(0.92+0.08*sin(uTime*2.+aRand.x*40.));',
+'  float inF=(uFocus<-0.5)?1.:(abs(aSize.z-uFocus)<0.5?1.:0.);',
+'  col=mix(col,kcol*1.1,uFocusAmt*inF*0.8);',
+'  col*=mix(1.,mix(0.35,1.15,inF),uFocusAmt)*(1.-uDim);',
+'  col=mix(col,vec3(1.0,0.93,0.74)*1.25,0.75*sa);',
+'  col*=mix(1.,0.80,uSelAmt*(1.-isSel));',
+'  float vis=(type<0.5)?1.:step(0.001,appear);',
+'  float alpha=vis*mix(1.,mix(0.22,1.,inF),uFocusAmt);',
+'  vCol=vec4(col,alpha);',
+'  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);',
+'  if(vis<0.5)gl_Position=vec4(2.,2.,2.,1.);',
+'#ifdef PICK',
+'  vPick=aPhrase;',
+'#endif',
+'}'
+].join('\n');
+var FRAG=[
+'uniform sampler2D uAtlas;varying vec2 vUv;varying vec4 vCol;',
+'void main(){float a=texture2D(uAtlas,vUv).a;if(a<0.12)discard;gl_FragColor=vec4(vCol.rgb,clamp(a*1.25,0.,1.)*vCol.a);}'
+].join('\n');
+var FRAG_PICK=[
+'uniform sampler2D uAtlas;varying vec2 vUv;varying float vPick;',
+'void main(){float a=texture2D(uAtlas,vUv).a;if(a<0.35)discard;',
+'  gl_FragColor=vec4(mod(vPick,256.)/255.,floor(vPick/256.)/255.,1.,1.);}'
+].join('\n');
+
+
+/* ───────── escena ───────── */
+var U={
+  uTime:{value:0},uForm:{value:0},uStem:{value:0},uLeaf:{value:0},uOpen:{value:0},
+  uFocus:{value:-1},uFocusAmt:{value:0},uDim:{value:0},uSel:{value:-1},uSelAmt:{value:0},uAtlas:{value:null},
+  uKindColor:{value:KINDS.map(function(k){return new THREE.Vector3(k.rgb[0],k.rgb[1],k.rgb[2])})}
+};
+var T=0,paused=false,started=false;
+var TEND=30,PH=[0,7,12,25];
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var mesh,mainMat,pickMat,stars;
+
+function boot(){
+  var atlas=buildAtlas();U.uAtlas.value=atlas.tex;
+  var inst=buildInstances(atlas);
+  var geo=new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));
+  geo.setIndex([0,1,2,0,2,3]);
+  geo.setAttribute('aInfo',new THREE.InstancedBufferAttribute(inst.info,4));
+  geo.setAttribute('aRand',new THREE.InstancedBufferAttribute(inst.rnd,4));
+  geo.setAttribute('aUV',new THREE.InstancedBufferAttribute(inst.uvr,4));
+  geo.setAttribute('aSize',new THREE.InstancedBufferAttribute(inst.siz,4));
+  geo.setAttribute('aPhrase',new THREE.InstancedBufferAttribute(inst.phr,1));
+  geo.instanceCount=N;
+  mainMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VERT,fragmentShader:FRAG,transparent:false,depthWrite:true,depthTest:true,blending:THREE.NoBlending,alphaToCoverage:true,side:THREE.DoubleSide});
+  pickMat=new THREE.ShaderMaterial({uniforms:U,defines:{PICK:''},vertexShader:VERT,fragmentShader:FRAG_PICK,transparent:false,depthWrite:true,depthTest:true,blending:THREE.NoBlending,side:THREE.DoubleSide});
+  mesh=new THREE.Mesh(geo,mainMat);mesh.frustumCulled=false;scene.add(mesh);
+
+  var sr=rngf(77),sp=new Float32Array(600*3);
+  for(var i=0;i<600;i++){var a=sr()*6.283,b=Math.acos(2*sr()-1),r=14+sr()*20;sp[i*3]=r*Math.sin(b)*Math.cos(a);sp[i*3+1]=r*Math.cos(b);sp[i*3+2]=r*Math.sin(b)*Math.sin(a)}
+  var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffc2d6,size:1.4,sizeAttenuation:false,transparent:true,opacity:0.35,depthWrite:false}));
+  scene.add(stars);
+  start(inst);
+}
+
+/* ───────── cámara ───────── */
+var KF=[
+  {t:0,   d:10.0,az:0.00,el:0.12,tx:0.3,ty:-0.3},
+  {t:7,   d:8.6, az:0.45,el:0.14,tx:0.3,ty:-0.3},
+  {t:12,  d:9.6, az:0.70,el:0.18,tx:0.2,ty:-0.7},
+  {t:16,  d:5.6, az:0.35,el:0.12,tx:0.6,ty:0.4},
+  {t:20,  d:3.6, az:-0.30,el:0.12,tx:0.7,ty:0.6},
+  {t:23.5,d:2.9, az:0.20,el:0.10,tx:0.9,ty:0.9},
+  {t:27,  d:8.4, az:0.25,el:0.12,tx:0.4,ty:-0.45}
+];
+var CK=['d','az','el','tx','ty'];
+function cr(p0,p1,p2,p3,f){var f2=f*f,f3=f2*f;return 0.5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)}
+function autoCam(t){
+  var last=KF[KF.length-1];
+  if(t>=last.t)return{d:last.d,az:last.az+(reduce?0:0.45*Math.sin((t-last.t)*0.22)),el:last.el,tx:last.tx,ty:last.ty};
+  var i=0;while(i<KF.length-2&&t>=KF[i+1].t)i++;
+  var a=KF[Math.max(i-1,0)],b=KF[i],c=KF[i+1],d=KF[Math.min(i+2,KF.length-1)];
+  var f=clamp((t-b.t)/(c.t-b.t),0,1);var o={};
+  CK.forEach(function(k){o[k]=cr(a[k],b[k],c[k],d[k],f)});
+  return o;
+}
+var fit=1,manual=false,mv={d:7,az:0,el:0.1,tx:0,ty:-1};
+function applyCam(c){
+  var df=c.d*(1+(fit-1)*clamp((c.d-1)/4,0,1));
+  cam.position.set(c.tx+Math.sin(c.az)*Math.cos(c.el)*df,c.ty+Math.sin(c.el)*df,Math.cos(c.az)*Math.cos(c.el)*df);
+  cam.lookAt(c.tx,c.ty,0);
+}
+function resize(){
+  var r=stage.getBoundingClientRect();var w=Math.max(1,Math.floor(r.width)),h=Math.max(1,Math.floor(r.height));
+  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  fit=cam.aspect<1?clamp(0.8/cam.aspect,1,2.1):1;
+}
+function enterManual(){if(manual)return;Object.assign(mv,autoCam(T));manual=true;syncCamBtn()}
+function syncCamBtn(){var b=$('#bCam');b.setAttribute('aria-pressed',manual?'false':'true');$('#tCam').textContent=manual?'Cámara libre':'Cámara automática'}
+
+/* ───────── panel JSON y frase destacada ───────── */
+var codeBody=$('#codeBody'),codeLn=$('#codeLn'),hud=$('#hud');
+var jstr=function(s){return esc(JSON.stringify(s).slice(1,-1))};
+function lineHTML(i){
+  var it=items[i];
+  return '<div class="line"><span class="ln">'+(i+2)+'</span><span class="p">{ </span><span class="k">"lang"</span><span class="p">: </span><span class="s">"'+jstr(it.lang)+'"</span><span class="p">, </span><span class="k">"text"</span><span class="p">: </span><span class="s">"'+jstr(it.text)+'"</span><span class="p">, </span><span class="k">"kind"</span><span class="p">: </span><span class="s kd'+it.kind+'">"'+KINDS[it.kind].name.toLowerCase()+'"</span><span class="p"> },'+(it.flag?' // ◇':'')+'</span></div>';
+}
+var lastIdx=-2;
+function renderCode(idx,done){
+  var key=done?P+1:idx;if(key===lastIdx)return;lastIdx=key;
+  var rows=window.matchMedia('(max-width:719px)').matches?4:9;
+  var from=Math.max(0,idx-rows),html='';
+  for(var i=from;i<idx;i++)html+=lineHTML(i);
+  if(done)html+='<div class="line cm">// '+uniqueLangs+' idiomas → '+fmt(N)+' frases → una flor<span class="caret"></span></div>';
+  else html+='<div class="line"><span class="ln">'+(idx+2)+'</span><span class="caret"></span></div>';
+  codeBody.innerHTML=html;codeLn.textContent='Ln '+(done?P+3:idx+2);
+}
+
+/* ───────── lista de palabras (panel) ───────── */
+var drawer=$('#drawer'),dList=$('#dList'),dSearch=$('#dSearch'),dPills=$('#dPills');
+var spotPos=0,spotCur=0,spotTimer=0,focusKind=-1,userSel=-1,query='';
+KINDS.forEach(function(k,i){
+  var b=document.createElement('button');b.type='button';b.className='pill';b.dataset.k=i;b.setAttribute('aria-pressed','false');b.style.setProperty('--c',k.css);
+  b.innerHTML='<i style="background:'+k.css+'"></i>'+k.name;dPills.appendChild(b);
+});
+items.forEach(function(it,i){
+  var li=document.createElement('li'),b=document.createElement('button');
+  b.type='button';b.className='row';b.dataset.i=i;
+  b.innerHTML='<i style="background:'+KINDS[it.kind].css+'"></i><span class="rl">'+esc(it.lang)+'</span><span class="rp'+(it.kind===4?' mono':'')+'">'+esc(it.text)+'</span><span class="rf">'+(it.flag?'◇':'')+'</span>';
+  li.appendChild(b);dList.appendChild(li);it.li=li;it.btn=b;it.key=norm(it.lang+' '+it.text+' '+it.tr);
+});
+var emptyMsg=document.createElement('li');emptyMsg.className='dempty';emptyMsg.textContent='Ninguna palabra coincide.';emptyMsg.hidden=true;dList.appendChild(emptyMsg);
+function filterList(){
+  var q=norm(query.trim()),shown=0;
+  items.forEach(function(it){var ok=(focusKind<0||it.kind===focusKind)&&(!q||it.key.indexOf(q)>=0);it.li.hidden=!ok;if(ok)shown++});
+  emptyMsg.hidden=shown>0;
+  $('#dCount').textContent=(shown===P)?P:shown+' de '+P;
+}
+dSearch.addEventListener('input',function(){query=dSearch.value;filterList()});
+
+function pool(){var a=[];items.forEach(function(it,i){if(focusKind<0||it.kind===focusKind)a.push(i)});return a}
+function showSpot(i){
+  items[spotCur].btn.removeAttribute('aria-current');
+  spotCur=i;var it=items[i],k=KINDS[it.kind];
+  $('#spDot').style.background=k.css;$('#spKind').textContent=k.one;
+  var tx=$('#spText');tx.textContent=it.text;tx.className='spot-text'+(it.kind===4?' mono':'');
+  $('#spMeta').innerHTML='<b>'+esc(it.lang)+'</b>'+(it.tr?' · '+esc(it.tr):'');
+  $('#spNote').textContent=it.note;$('#spNote').hidden=!it.note;
+  $('#spBadge').hidden=!it.flag;
+  var dt=$('#dSelT');dt.textContent=it.text;dt.className='dsel-t'+(it.kind===4?' mono':'');
+  $('#dSelM').innerHTML='<b>'+esc(it.lang)+'</b> · '+k.one+(it.tr?' · '+esc(it.tr):'')+(it.flag?' · ◇ sin verificar':'')+(it.note?'<br>'+esc(it.note):'');
+  it.btn.setAttribute('aria-current','true');
+}
+function stepSpot(dir){
+  var pl=pool();if(!pl.length)return;
+  var p=pl.indexOf(spotCur);
+  if(p<0)p=dir>0?-1:0;
+  p=(p+dir+pl.length)%pl.length;showSpot(pl[p]);spotTimer=0;
+  if(userSel>=0)userSel=spotCur;
+}
+function selectPhrase(i,src){
+  userSel=i;showSpot(i);spotTimer=0;
+  if(hud.classList.contains('finale')&&!hud.classList.contains('explore'))setExplore(true);
+  if(src==='pick'&&drawer.classList.contains('open')){
+    if(items[i].li.hidden){query='';dSearch.value='';if(focusKind>=0)setFocus(focusKind);else filterList()}
+    items[i].btn.scrollIntoView({block:'center'});
+  }
+}
+function clearSel(){userSel=-1;spotTimer=0}
+
+/* ───────── filtros ───────── */
+var focusAmtTarget=0;
+function setFocus(k){
+  focusKind=(focusKind===k)?-1:k;
+  legend.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',(+c.dataset.k===focusKind)?'true':'false')});
+  dPills.querySelectorAll('.pill').forEach(function(c){c.setAttribute('aria-pressed',(+c.dataset.k===focusKind)?'true':'false')});
+  if(focusKind>=0){U.uFocus.value=focusKind;focusAmtTarget=1;var pl=pool();showSpot(pl[Math.floor(Math.random()*pl.length)]);if(userSel>=0)userSel=spotCur}
+  else focusAmtTarget=0;
+  spotTimer=0;filterList();
+}
+legend.addEventListener('click',function(e){var b=e.target.closest('.chip');if(b)setFocus(+b.dataset.k)});
+dPills.addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)setFocus(+b.dataset.k)});
+dList.addEventListener('click',function(e){
+  var b=e.target.closest('.row');if(!b)return;
+  selectPhrase(+b.dataset.i,'row');
+  if(window.matchMedia('(max-width:719px)').matches)setDrawer(false);
+});
+$('#spNext').addEventListener('click',function(){stepSpot(1)});
+$('#spPrev').addEventListener('click',function(){stepSpot(-1)});
+
+function setDrawer(on){
+  drawer.classList.toggle('open',on);drawer.setAttribute('aria-hidden',on?'false':'true');
+  $('#bWords').setAttribute('aria-expanded',on?'true':'false');stage.classList.toggle('drawer-open',on);
+  if(on&&window.matchMedia('(pointer:fine)').matches)setTimeout(function(){dSearch.focus({preventScroll:true})},350);
+}
+$('#bWords').addEventListener('click',function(){setDrawer(!drawer.classList.contains('open'))});
+$('#dClose').addEventListener('click',function(){setDrawer(false);$('#bWords').focus({preventScroll:true})});
+filterList();
+
+
+/* ───────── controles ───────── */
+function setPaused(p){
+  paused=p;$('#tPause').textContent=p?'Reanudar':'Pausar';
+  $('#bPause').setAttribute('aria-label',p?'Reanudar la animación':'Pausar la animación');
+  $('#icPause').innerHTML=p?'<path d="M4 2.5v11l9-5.5z"/>':'<rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/>';
+}
+function setExplore(on){hud.classList.toggle('explore',on);$('#bExplore').setAttribute('aria-pressed',on?'true':'false');$('#tExplore').textContent=on?'Ver la cita':'Explorar frases'}
+$('#bPause').addEventListener('click',function(){setPaused(!paused)});
+$('#bReplay').addEventListener('click',function(){T=0;lastIdx=-2;setPaused(false);setExplore(false)});
+$('#bExplore').addEventListener('click',function(){setExplore(!hud.classList.contains('explore'))});
+$('#bCam').addEventListener('click',function(){if(manual){manual=false}else{enterManual()}syncCamBtn()});
+$('#phases').addEventListener('click',function(e){var b=e.target.closest('.ph');if(!b)return;T=+b.dataset.t;lastIdx=-2});
+window.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if(drawer.classList.contains('open')){setDrawer(false);return}if(userSel>=0){clearSel();return}}
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(!started)return;
+  if(e.code==='Space'&&!/BUTTON/.test(e.target.tagName)){e.preventDefault();setPaused(!paused)}
+  else if(e.key==='ArrowRight')stepSpot(1);else if(e.key==='ArrowLeft')stepSpot(-1);
+  else if(e.key==='r'||e.key==='R'){T=0;lastIdx=-2}
+});
+
+/* ───────── selección por GPU: toca una palabra de la flor ───────── */
+var PK=11,pickRT=null,pickBuf=new Uint8Array(PK*PK*4);
+function pick(cx,cy){
+  if(!pickRT)pickRT=new THREE.WebGLRenderTarget(PK,PK,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,type:THREE.UnsignedByteType});
+  var r=canvas.getBoundingClientRect(),x=Math.round(cx-r.left),y=Math.round(cy-r.top),h0=PK>>1;
+  cam.setViewOffset(r.width,r.height,x-h0,y-h0,PK,PK);
+  mesh.material=pickMat;stars.visible=false;
+  renderer.setClearColor(0x000000,0);
+  renderer.setRenderTarget(pickRT);renderer.clear();renderer.render(scene,cam);
+  renderer.readRenderTargetPixels(pickRT,0,0,PK,PK,pickBuf);
+  renderer.setRenderTarget(null);renderer.setClearColor(0x07040a,1);
+  mesh.material=mainMat;stars.visible=true;cam.clearViewOffset();
+  var best=-1,bd=1e9;
+  for(var py=0;py<PK;py++)for(var px=0;px<PK;px++){
+    var i=(py*PK+px)*4;
+    if(pickBuf[i+3]>0){var d=(px-h0)*(px-h0)+(py-h0)*(py-h0);if(d<bd){bd=d;best=pickBuf[i]+pickBuf[i+1]*256}}
+  }
+  return(best>=0&&best<P)?best:-1;
+}
+
+/* arrastrar, rueda, pellizco y toque */
+var ptrs=new Map(),pinch=0,down=null;
+function pdist(){var a=Array.from(ptrs.values());return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+canvas.addEventListener('pointerdown',function(e){
+  canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+  else{down=null;enterManual();pinch=pdist()}
+});
+canvas.addEventListener('pointermove',function(e){
+  var p=ptrs.get(e.pointerId);if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1&&down){
+    if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down.moved=true;enterManual()}
+    if(down.moved){mv.az-=dx*0.006;mv.el=clamp(mv.el+dy*0.005,-0.5,1.45)}
+  }else if(ptrs.size===2){var d=pdist();if(pinch>0)mv.d=clamp(mv.d*pinch/d,0.8,14);pinch=d}
+});
+function up(e){
+  var was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);pinch=0;
+  if(was&&e.type==='pointerup'&&down&&!down.moved&&performance.now()-down.t<600&&started){
+    var p=pick(e.clientX,e.clientY);
+    if(p>=0)selectPhrase(p,'pick');else if(userSel>=0)clearSel();
+  }
+  if(ptrs.size===0)down=null;
+}
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',function(e){e.preventDefault();enterManual();mv.d=clamp(mv.d*Math.exp(e.deltaY*0.001),0.8,14)},{passive:false});
+
+/* ───────── música ambiental (WebAudio, sin archivos) ───────── */
+var AC=null,master=null,sndOn=false,nextChord=0,chordN=0,audioTimer=0;
+var CHORDS=[[130.81,164.81,196.00,261.63],[110.00,164.81,220.00,261.63],[87.31,130.81,174.61,220.00],[98.00,146.83,196.00,246.94]];
+var BELLS=[523.25,587.33,659.25,783.99,880.00,1046.50];
+function note(freq,t0,dur,type,vol,attack,out){
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+0.1);
+}
+function scheduleChord(t0){
+  var ch=CHORDS[chordN%CHORDS.length];chordN++;
+  ch.forEach(function(f,i){note(f,t0+i*0.05,7.5,'triangle',0.05,1.8,bus)});
+  for(var k=0;k<4;k++){var f=BELLS[Math.floor(Math.random()*BELLS.length)];note(f,t0+0.6+k*1.3+Math.random()*0.5,3.2,'sine',0.045,0.02,bus)}
+}
+var bus=null;
+function startAudio(){
+  if(AC)return;
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    AC=new Ctx();master=AC.createGain();master.gain.value=0;
+    var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;
+    var dly=AC.createDelay(1.5);dly.delayTime.value=0.42;var fb=AC.createGain();fb.gain.value=0.38;var wet=AC.createGain();wet.gain.value=0.5;
+    dly.connect(fb);fb.connect(dly);
+    bus=AC.createGain();bus.connect(lp);lp.connect(master);lp.connect(dly);dly.connect(wet);wet.connect(master);master.connect(AC.destination);
+    nextChord=AC.currentTime+0.2;
+    audioTimer=setInterval(function(){while(AC&&nextChord<AC.currentTime+2){scheduleChord(nextChord);nextChord+=6}},400);
+    setSound(true);
+  }catch(e){AC=null}
+}
+function setSound(on){
+  sndOn=on;var b=$('#bSound');b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('aria-label',on?'Silenciar la música':'Activar la música');
+  $('#tSound').textContent=on?'Música':'Silencio';$('#icOn').style.display=on?'':'none';$('#icOff').hidden=on;
+  if(AC){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(on?0.9:0,AC.currentTime,on?1.2:0.15)}
+}
+$('#bSound').addEventListener('click',function(){if(!AC)startAudio();else setSound(!sndOn)});
+document.addEventListener('visibilitychange',function(){
+  if(!AC)return;
+  if(document.hidden)AC.suspend();else if(sndOn)AC.resume();
+});
+
+/* ───────── intro: Iniciar → mensaje escrito → la flor ───────── */
+var intro=$('#intro'),msgEl=$('#msg'),bGo=$('#bGo'),bNext=$('#bNext');
+var MSG=[
+  [['Valentina, pocas veces te he dado regalos por la distancia y las prohibiciones, y esto solo es una muestra de que mi amor por ti nada ni nadie lo puede detener.']],
+  [['Te lo puedo decir más claro, pero no más fuerte: '],['TE AMO.',1]],
+  [['Y aquí hay una flor de mí para ti, hecha con la traducción de muchísimos idiomas diciendo '],['TE AMO.',1]]
+];
+var chars=[],at=[],shown=0,msgDone=false,autoTimer=0,msgBuilt=false;
+function buildMsg(){
+  if(msgBuilt)return;msgBuilt=true;var tt=0;
+  MSG.forEach(function(para){
+    var p=document.createElement('p');
+    para.forEach(function(seg){
+      var host=p;if(seg[1]){host=document.createElement('span');host.className='em';p.appendChild(host)}
+      var str=seg[0],w=null;
+      for(var i=0;i<str.length;i++){
+        var ch=str[i];
+        if(ch===' '){w=null;host.appendChild(document.createTextNode(' '));tt+=30;continue}
+        if(!w){w=document.createElement('span');w.className='w';host.appendChild(w)}
+        var s=document.createElement('span');s.className='c';s.textContent=ch;w.appendChild(s);
+        chars.push(s);tt+=30+(ch===','?240:(ch==='.'||ch===':')?480:0);at.push(tt);
+      }
+    });
+    tt+=650;msgEl.appendChild(p);
+  });
+}
+function finishMsg(){
+  if(msgDone)return;msgDone=true;
+  for(;shown<chars.length;shown++)chars[shown].classList.add('on');
+  bNext.textContent='Ver la flor';bNext.classList.add('primary');
+  autoTimer=setTimeout(begin,8000);
+}
+function runMsg(){
+  var t0=performance.now();
+  (function step(){
+    if(msgDone)return;
+    var el=performance.now()-t0;
+    while(shown<chars.length&&at[shown]<=el){chars[shown].classList.add('on');shown++}
+    if(shown>=chars.length)finishMsg();else requestAnimationFrame(step);
+  })();
+}
+function begin(instant){
+  if(started)return;clearTimeout(autoTimer);
+  started=true;stage.classList.add('started');intro.classList.add('out');
+  setTimeout(function(){intro.hidden=true},instant===true?0:1600);
+  T=reduce?TEND:0;lastIdx=-2;
+}
+bGo.addEventListener('click',function(){
+  buildMsg();startAudio();intro.classList.remove('idle');
+  if(reduce)finishMsg();else runMsg();
+  bNext.focus({preventScroll:true});
+});
+bNext.addEventListener('click',function(){if(!msgDone)finishMsg();else begin()});
+
+/* ───────── bucle ───────── */
+function start(inst){
+  resize();syncCamBtn();showSpot(0);
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
+  var cSent=$('#cSent'),cLang=$('#cLang'),clock=$('#clock'),quote=$('#quote'),caption=$('#caption');
+  var phs=Array.prototype.slice.call(document.querySelectorAll('.ph'));
+  var prev=performance.now(),tm=0,lastS=-1,lastL=-1,lastClock='';
+  function frame(now){
+    var dt=Math.min(0.05,(now-prev)/1000);prev=now;tm+=dt;
+    if(started&&!paused&&!reduce)T+=dt;
+    U.uTime.value=tm;
+    U.uForm.value=smooth(0.3,7.2,T);
+    var st=clamp((T-7)/5,0,1);U.uStem.value=st;
+    U.uLeaf.value=clamp((T-8.5)/4,0,1);
+    U.uOpen.value=smooth(12,22,T)*(T>22?1+0.015*Math.sin(tm*0.8):1);
+    U.uDim.value=smooth(24.5,27,T)*0.12;
+    U.uFocusAmt.value+=(focusAmtTarget-U.uFocusAmt.value)*Math.min(1,dt*6);
+    if(focusAmtTarget===0&&U.uFocusAmt.value<0.01)U.uFocus.value=-1;
+
+    var c=manual?mv:autoCam(T);
+    if(!started&&!manual)c={d:c.d,az:c.az+0.14*Math.sin(tm*0.15),el:c.el,tx:c.tx,ty:c.ty};
+    applyCam(c);
+
+    var cnt=inst.counts,form=U.uForm.value;
+    var sent=cnt.flower*form+cnt.stem*U.uStem.value+cnt.leaf*U.uLeaf.value+cnt.root*U.uLeaf.value;
+    var si=Math.min(N,Math.floor(sent)),li=Math.min(uniqueLangs,Math.floor(uniqueLangs*clamp(T/6.8,0,1)));
+    if(si!==lastS){cSent.textContent=fmt(si);lastS=si}
+    if(li!==lastL){cLang.textContent=li;lastL=li}
+
+    var streaming=T<7.2;
+    hud.classList.toggle('streaming',streaming);
+    var idx=Math.floor(P*clamp(T/6.8,0,1));
+    renderCode(idx,idx>=P);
+    if(streaming&&idx>0&&idx<=P){if(spotCur!==idx-1)showSpot(idx-1)}
+    else if(userSel<0){spotTimer+=dt;if(spotTimer>3.6&&!paused&&started){stepSpot(1)}}
+
+    var q=smooth(25.2,27.5,T);var exp=hud.classList.contains('explore');
+    hud.classList.toggle('finale',q>0.5);
+    if(q<0.5&&exp)setExplore(false);
+    quote.style.opacity=exp?0:q;caption.style.opacity=1-q;
+
+    /* resalta las copias de la frase activa: elegida (fuerte) o la del recorrido (suave) */
+    var tour=started&&!streaming&&(q<0.5||exp);
+    var tgt=userSel>=0?1:(tour?0.5:0);
+    U.uSel.value=userSel>=0?userSel:spotCur;
+    U.uSelAmt.value+=(tgt-U.uSelAmt.value)*Math.min(1,dt*5);
+
+    var ph=T>=PH[3]?3:T>=PH[2]?2:T>=PH[1]?1:0;
+    phs.forEach(function(b,i){
+      b.setAttribute('aria-current',i===ph?'step':'false');
+      var from=PH[i],to=i<3?PH[i+1]:TEND;
+      b.firstChild.firstChild.style.width=(clamp((T-from)/(to-from),0,1)*100)+'%';
+    });
+    var s=Math.floor(Math.min(T,TEND)),ck=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);
+    if(ck!==lastClock){clock.textContent=ck;lastClock=ck}
+
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__rose={
+    setT:function(t){T=t;lastIdx=-2;paused=true},
+    skip:function(){begin(true)},
+    pick:function(x,y){return pick(x,y)},
+    select:function(i){selectPhrase(i,'row')},
+    state:function(){return{T:T,started:started,manual:manual,userSel:userSel,selAmt:U.uSelAmt.value,spot:spotCur}}
+  };
+  bGo.disabled=false;bGo.textContent='Iniciar';
+}
+
+var fontsReady=(document.fonts&&document.fonts.load)?Promise.race([
+  Promise.all([document.fonts.load('600 31px "Cormorant Garamond"'),document.fonts.load('500 24px "JetBrains Mono"')]),
+  new Promise(function(r){setTimeout(r,1800)})
+]):Promise.resolve();
+fontsReady.catch(function(){}).then(boot);
+})();
+
+</script>
+</body>
+</html>
